@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LANCAMENTO, tempoAte } from '../logica/contagem.js'
 import { validarInscricao, normalizarAmi } from '../logica/validar.js'
 import { codificar } from '../logica/netlify.js'
@@ -9,6 +9,7 @@ import Mensalidade from './Mensalidade.jsx'
 import { ESGOTADO } from '../logica/pagamento.js'
 import { evento, novoIdEvento } from '../legal/pixel.js'
 import { emTeste } from '../legal/teste.js'
+import { marcar } from '../legal/analitica.js'
 
 const VAZIO = { nome: '', email: '', telefone: '', agencia: '', ami: '', consultores: '', consentimento: false }
 
@@ -57,6 +58,18 @@ function Formulario() {
   const [erros, setErros] = useState({})
   const [estado, setEstado] = useState('pronto') // pronto | a-enviar | prioridades | pre-reserva | enviado | demonstracao | falhou
   const [pedido, setPedido] = useState(PRINCIPAL) // pre-venda | proximo-trimestre | demonstracao
+  /* PostHog: quem começa a preencher (uma vez), os passos seguintes, os campos com erro e o envio */
+  const iniciado = useRef(false)
+  const comecar = () => {
+    if (iniciado.current) return
+    iniciado.current = true
+    marcar('inscricao_iniciada')
+    marcar('passo_visto', { passo: 'dados', ordem: 1 })
+  }
+  useEffect(() => {
+    if (estado === 'prioridades') marcar('passo_visto', { passo: 'prioridades', ordem: 2 })
+    if (estado === 'pre-reserva') marcar('passo_visto', { passo: 'pre-reserva', ordem: 3 })
+  }, [estado])
   const muda = e => {
     const { name, value, type, checked } = e.target
     setD(x => ({ ...x, [name]: type === 'checkbox' ? checked : value }))
@@ -69,7 +82,10 @@ function Formulario() {
     setPedido(tipo)
     const v = validarInscricao(d, { telefoneObrigatorio: tipo === 'demonstracao' })
     setErros(v.erros)
-    if (!v.ok) return
+    if (!v.ok) {
+      marcar('inscricao_com_erros', { campos: Object.keys(v.erros), pedido: tipo })
+      return
+    }
     setEstado('a-enviar')
     try {
       const r = await fetch('/', {
@@ -79,6 +95,7 @@ function Formulario() {
       })
       if (!r.ok) throw new Error(String(r.status))
       evento('Lead', tipo === 'demonstracao' ? { content_category: 'demonstracao' } : {}, novoIdEvento())
+      marcar('inscricao_enviada', { pedido: tipo })
       setEstado(tipo === 'demonstracao' ? 'demonstracao' : 'prioridades')
     } catch {
       setEstado('falhou')
@@ -106,7 +123,7 @@ function Formulario() {
         ) : estado === 'pre-reserva' ? (
           <PreReserva key="pre-reserva" aoAcabar={() => setEstado('enviado')} />
         ) : (
-          <motion.form key="form" name="pre-venda" onSubmit={enviar} noValidate exit={{ opacity: 0, y: -10 }}>
+          <motion.form key="form" name="pre-venda" onSubmit={enviar} onFocus={comecar} noValidate exit={{ opacity: 0, y: -10 }}>
             <h3>{ESGOTADO ? 'Fica com prioridade nas próximas licenças' : 'Reserva a licença da tua agência'}</h3>
             <p className="prevenda-form-sub">{ESGOTADO ? 'A licença AMI garante que a tua agência fica registada.' : 'Primeiro os dados da agência, com a licença AMI. A seguir, o pagamento da pré-reserva de 100 €.'}</p>
             <p className="so-leitores"><label>Não preenchas: <input name="empresa-site" tabIndex={-1} autoComplete="off" /></label></p>

@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 import { useState } from 'react'
 import Mensalidade from './Mensalidade.jsx'
 import { evento, novoIdEvento, cliqueSimples, ESPERA_ANTES_DE_SAIR } from '../legal/pixel.js'
+import { marcar } from '../legal/analitica.js'
 import { LINK_PRE_RESERVA, VALOR_PRE_RESERVA, VALOR_EUROS, METODOS, linkValido } from '../logica/pagamento.js'
 
 /* passo 3, depois das prioridades: pagar a pré-reserva na Stripe; não há opção de pagar depois */
@@ -11,6 +12,7 @@ export default function PreReserva({ aoAcabar }) {
 
   /* InitiateCheckout antes de ir para a Stripe; se seguiu para a Meta, dá-lhe tempo de sair antes de mudar de página */
   function pagar(e) {
+    marcar('pagamento_aberto')
     const enviado = evento('InitiateCheckout', { value: VALOR_EUROS, currency: 'EUR' }, novoIdEvento())
     if (enviado && cliqueSimples(e)) {
       e.preventDefault()

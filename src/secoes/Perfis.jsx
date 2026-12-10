@@ -107,7 +107,7 @@ export default function Perfis() {
   const linhaFim = reduzir ? 1 : fim
 
   return (
-    <section ref={ref} className="perfis" style={{ height: reduzir ? 'auto' : '420vh' }}>
+    <section ref={ref} data-seccao="perfis" className="perfis" style={{ height: reduzir ? 'auto' : '420vh' }}>
       <div className={reduzir ? 'perfis-palco perfis-palco--estatico' : 'perfis-palco'}>
         <Ajusta>
         <div className="contentor perfis-grelha">

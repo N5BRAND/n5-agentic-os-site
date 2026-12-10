@@ -9,7 +9,7 @@ const BLOCOS = [
 
 export default function Conformidade() {
   return (
-    <section className="seccao conformidade">
+    <section data-seccao="conformidade" className="seccao conformidade">
       <div className="contentor">
         <div className="seccao-cabeca">
           <p className="eyebrow">Conformidade de origem</p>

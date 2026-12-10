@@ -1,7 +1,7 @@
 /* o que muda de site para site nas páginas legais */
 export const PRODUTO = {
   nome: 'N5 Imobiliário',
-  url: 'https://n5-agentic-os.netlify.app',
+  url: 'https://agentic.numerocinco.pt',
   formulario: 'lista de espera da pré-venda',
   campos: ['nome', 'email', 'telefone (opcional)', 'nome da agência', 'licença AMI da agência', 'número de consultores (opcional)', 'as prioridades que escolhes e o CRM que usas (opcional, no passo seguinte)'],
   finalidades: [

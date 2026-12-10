@@ -1,6 +1,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { iniciarPixel } from './legal/pixel.js'
+import { iniciarAnalitica } from './legal/analitica.js'
 import { iniciarBrilho } from './logica/brilho.js'
 import { MotionConfig } from 'motion/react'
 import App from './App.jsx'
@@ -11,6 +12,7 @@ import './estilos/demo.css'
 import './estilos/legal.css'
 
 iniciarPixel()
+iniciarAnalitica()
 iniciarBrilho()
 
 createRoot(document.getElementById('root')).render(

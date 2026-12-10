@@ -44,7 +44,7 @@ export default function Ecras() {
 
   const p = PAPEIS[ativo]
   return (
-    <section ref={ref} className="seccao ecras">
+    <section ref={ref} data-seccao="ecras" className="seccao ecras">
       <div className="contentor">
         <div className="seccao-cabeca">
           <p className="eyebrow">Cada pessoa vê o seu ecrã</p>

@@ -17,7 +17,7 @@ export default function Eixos() {
   useMotionValueEvent(scrollYProgress, 'change', v => setAtivo(cenaDe(v, EIXOS.length).indice))
 
   return (
-    <section ref={ref} className="eixos escuro" style={{ height: reduzir ? 'auto' : '280vh' }}>
+    <section ref={ref} data-seccao="eixos" className="eixos escuro" style={{ height: reduzir ? 'auto' : '280vh' }}>
       <div className={reduzir ? 'eixos-palco eixos-palco--estatico' : 'eixos-palco'}>
         <div className="contentor">
           <p className="eyebrow">O que muda na tua agência</p>
