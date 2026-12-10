@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { MotionConfig, motion } from 'motion/react'
 import Simbolo from '../marca/Simbolo.jsx'
 import { iniciarPixel, evento, idDaCompra } from '../legal/pixel.js'
+import { iniciarAnalitica, marcar } from '../legal/analitica.js'
 import { VALOR_EUROS } from '../logica/pagamento.js'
 import '../estilos/fontes.js'
 import '../estilos/base.css'
@@ -32,9 +33,11 @@ function Confirmada() {
    também o id do evento: quem abre a página sem ter passado pela Stripe não conta como compra. */
 const COMPRA = idDaCompra()
 iniciarPixel()
+iniciarAnalitica()
 try {
   if (COMPRA && !sessionStorage.getItem('n5-compra-registada')) {
     evento('Purchase', { value: VALOR_EUROS, currency: 'EUR' }, COMPRA)
+    marcar('pre_reserva_paga')
     sessionStorage.setItem('n5-compra-registada', '1')
   }
 } catch { /* sem armazenamento: não regista */ }
